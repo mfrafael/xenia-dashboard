@@ -60,11 +60,10 @@ Section picture_section(const char *label, Kind kind, float aspect)
 namespace
 {
 
-// A title's code and its line of facts (Entry::code, Entry::facts).
+// A title's line of facts (Entry::facts).
 void describe(Entry &entry, const library::Title &title)
 {
     const std::string platform = title.pc ? "PC" : "Xbox 360";
-    entry.code = title.pc ? "PC" : title.id;
     entry.platform = platform;
     for (const std::string *part : {&platform, &title.year, &title.maker})
     {
@@ -84,7 +83,6 @@ Entry add_game_entry()
 {
     Entry add = tile(i18n::marked("Add game\xE2\x80\xA6"), Role::game,
                      i18n::marked("Choose an .exe, .AppImage or .sh file to add a PC game."));
-    add.code = "PC";
     add.action = EntryAction::add_game;
     return add;
 }

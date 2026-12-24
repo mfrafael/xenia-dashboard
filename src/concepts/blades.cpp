@@ -1089,8 +1089,7 @@ class Blades final : public app::Concept
                            Color::rgb(0xd6c87c, 0.92f), Color::rgb(0xb9a24a, 0.92f));
         control(list, "btn_Gamercard", x, y, 345.0f, 125.0f,
                 xui::dashboard().frame_in("btn_Gamercard", "Normal"));
-        const std::string band = entry ? (entry->code.empty() ? entry->title : entry->code)
-                                       : i18n::tr(all_of(rows.kind));
+        const std::string band = entry ? entry->title : i18n::tr(all_of(rows.kind));
         dark(list, band, px(x + 12.0f), py(y + 17.5f) + kText * 0.35f, kText, px(320.0f));
         const gfx::Rect frame{px(x + 12.0f), py(y + 43.0f), px(70.0f), px(70.0f)};
         list.rounded_rect(frame, 0.0f, Color::rgb(0xffffff, 0.85f));
@@ -1106,22 +1105,26 @@ class Blades final : public app::Concept
             return;
         }
         small_picture(list, *entry, rows.pictures, inside);
-        dark(list, entry->title, text_x, py(y + 60.0f), kText, text_w, 2);
-        ui::paragraph(list, font(), card_fact(*entry), text_x, py(y + 110.0f), kFacts, text_w,
-                      kFacts, Color::rgb(0x202020, 0.9f), 1);
-    }
-
-    // The card's last line: why the title is there in the order chosen, or
-    // its platform (the owner's idea, 2026-12-18).
-    std::string card_fact(const looks::Entry &entry) const
-    {
-        const std::size_t at = static_cast<std::size_t>(entry.title_at);
-        if (entry.title_at < 0 || at >= context_.library.titles.size())
-            return entry.facts;
-        const std::string why = looks::order_reason(looks::order_of(context_.settings.title_order),
-                                                    context_.library.titles[at],
-                                                    static_cast<std::int64_t>(std::time(nullptr)));
-        return why.empty() ? entry.facts : why;
+        const std::size_t at = static_cast<std::size_t>(entry->title_at);
+        if (entry->title_at < 0 || at >= context_.library.titles.size())
+        {
+            ui::paragraph(list, font(), entry->facts, text_x, py(y + 82.0f), kFacts, text_w, kFacts,
+                          Color::rgb(0x202020, 0.9f), 2);
+            return;
+        }
+        // When it was played, and its size; sorted by install date or by
+        // time played, that stands in the size's place.
+        const library::Title &title = context_.library.titles[at];
+        const auto now = static_cast<std::int64_t>(std::time(nullptr));
+        const looks::blades::BoxFacts facts = looks::blades::box_facts(rows, *entry, title, now);
+        const looks::Order order = looks::order_of(context_.settings.title_order);
+        std::string second;
+        if (order == looks::Order::installed || order == looks::Order::most)
+            second = looks::order_reason(order, title, now);
+        if (second.empty() || second == facts.played)
+            second = facts.size;
+        dark(list, facts.played, text_x, py(y + (second.empty() ? 86.0f : 70.0f)), kText, text_w);
+        dark(list, second, text_x, py(y + 101.0f), kText, text_w);
     }
 
     // The skin's row: lit in focus, its light going out in the one just left.

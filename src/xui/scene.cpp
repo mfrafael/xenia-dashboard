@@ -2,6 +2,7 @@
 // Copyright (C) 2026 mfrafael
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "xui/painter.hpp" // tessellate
 #include "xui/scene.hpp"
 
 #include "core/save_file.hpp"
@@ -357,12 +358,61 @@ std::vector<std::string> Scene::sounds_between(int from, int to) const
     return out;
 }
 
+namespace
+{
+
+// The least and greatest x of a figure's points on screen.
+std::array<float, 2> span(const Placed &p)
+{
+    const auto size = [&](const char *name)
+    {
+        const Value *v = p.props.find(name);
+        return v && v->floating() ? *v->floating() : 0.0f;
+    };
+    const Mesh mesh = tessellate(*p.figure, size("Width"), size("Height"), true);
+    std::array<float, 2> out{1e9f, -1e9f};
+    for (std::size_t i = 0; i + 1 < mesh.xy.size(); i += 2)
+    {
+        const float x = p.point(mesh.xy[i], mesh.xy[i + 1])[0];
+        out = {std::min(out[0], x), std::max(out[1], x)};
+    }
+    return out;
+}
+
+// The shading under a page's header and over its footer (Panel_shadow) is a
+// middle, a left end and a right end that let through. The files leave the
+// middle a fraction of a unit over one end or short of it, a line of one pixel:
+// it is stretched to reach exactly from one end to the other.
+void join_page_shading(std::vector<Placed> *placed)
+{
+    for (std::size_t i = 0; i + 3 < placed->size(); ++i)
+    {
+        Placed *piece = placed->data() + i;
+        if (std::string_view(piece[0].element->id()).rfind("Panel_shadow", 0) != 0 ||
+            !piece[1].figure || !piece[2].figure || !piece[3].figure)
+            continue;
+        const auto middle = span(piece[1]);
+        const float left = span(piece[2])[1];
+        const float right = span(piece[3])[0];
+        if (middle[1] <= middle[0])
+            continue;
+        const float by = (right - left) / (middle[1] - middle[0]);
+        Transform2D &t = piece[1].to_screen;
+        t.a *= by;
+        t.c *= by;
+        t.tx = left + (t.tx - middle[0]) * by;
+    }
+}
+
+} // namespace
+
 std::vector<Placed> Scene::flatten(int frame, const Overrides &overrides, int visual_frame) const
 {
     std::vector<Placed> out;
     if (loaded_)
         place(main_.root, main_, main_.root.props, Transform2D{}, 1.0f, 0, frame, visual_frame,
               false, overrides, &out);
+    join_page_shading(&out);
     return out;
 }
 

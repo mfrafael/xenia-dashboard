@@ -60,11 +60,6 @@ struct Entry
     Role role = Role::game;
     int title_at = -1;  // index in Library::titles, for the console's own
     std::string detail; // a line about a tile, for the looks that show one
-    // For a title: its ID ("PPSA01234"), or for an emulated game, which has
-    // none, its system ("PS1"); and a line of what is known about it
-    // ("PlayStation 5 · 2020 · Team Asobi": the year and maker from
-    // LaunchBox, looks/cover_fetcher.hpp). Empty for tiles.
-    std::string code;
     std::string facts;
     std::string platform; // the first of them alone, "PlayStation 5"
 };
