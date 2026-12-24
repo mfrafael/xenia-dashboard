@@ -19,7 +19,7 @@ jobs:
     steps:
       - run: >
           apt-get update && apt-get install -y --no-install-recommends ca-certificates git curl wget file
-          openssl gh clang ninja-build make python3 unzip libsdl3-dev libgl-dev libcurl4-openssl-dev
+          openssl gh clang libclang-rt-19-dev ninja-build make python3 unzip libsdl3-dev libgl-dev libcurl4-openssl-dev
       - uses: actions/checkout@v4
       # Node's own build is one file that can be carried; Debian's is not.
       - uses: actions/setup-node@v4
