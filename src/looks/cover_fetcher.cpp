@@ -68,6 +68,10 @@ bool wants_more(const std::string &art, const launchbox::Want &want,
 {
     if (choices.again && !want.keep_cover)
         return true;
+    // A game that came with its cover is still asked when it was released.
+    if (want.keep_cover && misses.count(miss_of(want)) == 0 &&
+        launchbox::read_known(art.substr(0, art.rfind('/')), want.id).released.empty())
+        return true;
     if (want.keep_cover || launchbox::complete(art, want.id, launchbox::FetchChoices{}))
     {
         for (const OtherKind &kind : kOthers)
@@ -333,17 +337,20 @@ void CoverFetcher::run(std::string state_dir, std::vector<launchbox::Want> wants
         for (const launchbox::Want &want : open)
         {
             launchbox::Match match = index.match(want);
+            if (want.keep_cover && !match.released.empty())
+                save::write_atomic(art + "/" + want.id + ".txt", launchbox::known_line(match));
             if (match.pictures.empty())
             {
                 misses.insert(miss_of(want));
                 ++missed;
                 continue;
             }
-            // What the looks say about it: its year, who made it and, for a
+            // What the looks say about it: its release, who made it and, for a
             // MAME set, its game's name.
-            // A game that came with its cover came with those too.
             if (!want.keep_cover)
                 save::write_atomic(art + "/" + want.id + ".txt", launchbox::known_line(match));
+            if (want.keep_cover && match.released.empty())
+                misses.insert(miss_of(want));
             if (!want.keep_cover && (choices.again || !exists(art + "/" + want.id + ".png")))
                 found.push_back({&want, match.pictures, art + "/" + want.id + ".png"});
             for (const OtherKind &kind : kOthers)

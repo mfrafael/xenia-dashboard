@@ -1112,19 +1112,12 @@ class Blades final : public app::Concept
                           Color::rgb(0x202020, 0.9f), 2);
             return;
         }
-        // When it was played, and its size; sorted by install date or by
-        // time played, that stands in the size's place.
+        // When it was released (nothing when that is not known) and its size.
         const library::Title &title = context_.library.titles[at];
-        const auto now = static_cast<std::int64_t>(std::time(nullptr));
-        const looks::blades::BoxFacts facts = looks::blades::box_facts(rows, *entry, title, now);
-        const looks::Order order = looks::order_of(context_.settings.title_order);
-        std::string second;
-        if (order == looks::Order::installed || order == looks::Order::most)
-            second = looks::order_reason(order, title, now);
-        if (second.empty() || second == facts.played)
-            second = facts.size;
-        dark(list, facts.played, text_x, py(y + (second.empty() ? 86.0f : 70.0f)), kText, text_w);
-        dark(list, second, text_x, py(y + 101.0f), kText, text_w);
+        const std::string released = looks::launchbox::release_text(title.released);
+        const std::string size = title.bytes > 0 ? orion::format_bytes(title.bytes) : "";
+        dark(list, released, text_x, py(y + 70.0f), kText, text_w);
+        dark(list, size, text_x, py(y + 101.0f), kText, text_w);
     }
 
     // The skin's row: lit in focus, its light going out in the one just left.

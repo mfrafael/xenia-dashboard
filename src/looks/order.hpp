@@ -63,11 +63,6 @@ void sort_entries(const library::Library &library, Order order, std::vector<Entr
 // emulators take their file's. Reads files: call it between frames.
 void apply_system_facts(library::Library &library);
 
-// Why a title is where the order puts it ("Last played yesterday"), for a
-// card that shows one; empty when the order is by name or system, or the
-// system does not know.
-std::string order_reason(Order order, const library::Title &title, std::int64_t now);
-
 // R3 and the pill that names the order.
 class OrderSwitch
 {

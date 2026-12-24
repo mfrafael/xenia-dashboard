@@ -250,38 +250,6 @@ std::string order_legend(const Settings &settings)
     return i18n::trf("Sort: {0}", {i18n::tr(order_name(order_of(settings.title_order)))});
 }
 
-std::string order_reason(Order order, const library::Title &title, std::int64_t now)
-{
-    switch (order)
-    {
-    case Order::installed:
-    {
-        const std::time_t when = static_cast<std::time_t>(title.added);
-        std::tm date{};
-        if (title.added <= 0 || localtime_r(&when, &date) == nullptr)
-            return "";
-        return i18n::trf("Installed {0}",
-                         {i18n::date_text(date.tm_year + 1900, date.tm_mon + 1, date.tm_mday)});
-    }
-    case Order::played:
-        return title.last_played > 0
-                   ? i18n::trf("Last played {0}", {orion::ago_text(title.last_played, now)})
-                   : i18n::tr("Never played");
-    case Order::most:
-        return title.played_seconds > 0
-                   ? i18n::trf("Played {0}", {orion::play_time_text(title.played_seconds)})
-                   : i18n::tr("Never played");
-    case Order::largest:
-        return title.bytes > 0 ? orion::format_bytes(title.bytes) : "";
-    case Order::name:
-    case Order::name_reversed:
-    case Order::system:
-    case Order::count:
-        break;
-    }
-    return "";
-}
-
 bool OrderSwitch::update(app::Context &context, const InputFrame &input, float dt,
                          app::Feedback &feedback)
 {

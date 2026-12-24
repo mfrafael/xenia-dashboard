@@ -123,28 +123,6 @@ TEST_F(LooksOrderTest, MostPlayedPutsTheLongestPlayedFirst)
     EXPECT_EQ(games(looks::Order::most), (Names{"Gamma", "Beta", "alpha"}));
 }
 
-TEST_F(LooksOrderTest, AnOrderSaysWhyATitleIsWhereItIs)
-{
-    using looks::Order;
-    library::Title title;
-    const std::int64_t now = 1'797'600'000; // 2026-12-18, 13:20 UTC
-    EXPECT_EQ(looks::order_reason(Order::played, title, now), "Never played");
-    EXPECT_EQ(looks::order_reason(Order::most, title, now), "Never played");
-    EXPECT_EQ(looks::order_reason(Order::installed, title, now), ""); // not known
-    EXPECT_EQ(looks::order_reason(Order::largest, title, now), "");
-    title.added = now - 4 * 86'400;
-    title.last_played = now - 86'400;
-    title.played_seconds = 9'000;
-    title.bytes = 45'000'000'000;
-    EXPECT_EQ(looks::order_reason(Order::installed, title, now), "Installed Dec 14, 2026");
-    EXPECT_EQ(looks::order_reason(Order::played, title, now), "Last played yesterday");
-    EXPECT_EQ(looks::order_reason(Order::most, title, now),
-              "Played " + orion::play_time_text(9'000));
-    EXPECT_EQ(looks::order_reason(Order::largest, title, now), orion::format_bytes(45'000'000'000));
-    for (const Order order : {Order::name, Order::name_reversed, Order::system})
-        EXPECT_EQ(looks::order_reason(order, title, now), "");
-}
-
 TEST_F(LooksOrderTest, BySystemPutsPs5FirstAndKeepsTiesByName)
 {
     EXPECT_EQ(games(looks::Order::system), (Names{"alpha", "Gamma", "Beta"}));
