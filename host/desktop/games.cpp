@@ -222,4 +222,13 @@ std::string failure_notice(const std::string &name, int code, float seconds)
                      {name, i18n::trf("it closed with error {0}", {std::to_string(code)})});
 }
 
+void record_play(const std::string &data, const std::string &id, std::int64_t start,
+                 std::int64_t end)
+{
+    if (end < start)
+        return;
+    std::ofstream(data + "/play-log.txt", std::ios::app)
+        << start << ' ' << end << ' ' << id << '\n';
+}
+
 } // namespace hui::desktop

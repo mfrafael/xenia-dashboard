@@ -39,6 +39,7 @@
 #include "looks/gallery.hpp"
 #include "looks/languages.hpp"
 #include "looks/more.hpp"
+#include "looks/order.hpp"
 #include "looks/pointer.hpp"
 #include "looks/settings_screen.hpp"
 #include "ui/fonts.hpp"
@@ -55,6 +56,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <ctime>
 #include <cstdlib>
 #include <deque>
 #include <fstream>
@@ -295,6 +297,7 @@ int main(int argc, char **argv)
     titles.offer_setup = true; // the install wizard, on an app with no games
     titles.state_dir = data;
     desktop::load_titles(argv[3], data, titles);
+    looks::apply_system_facts(titles);
     // The launcher finds an added game's file by its id.
     const auto write_pc_ids = [&]
     {
@@ -498,7 +501,9 @@ int main(int argc, char **argv)
     SDL_Process *game = nullptr;
     std::string updates_mode; // as the helper was last told
     std::string game_name;
+    std::string game_id;
     Uint64 game_since = 0;
+    std::int64_t game_started = 0; // the same moment, by the calendar
     library::PictureDecoder decoder(true);
     std::vector<std::string> icon_queue;
     PadSample pad;
@@ -798,6 +803,12 @@ int main(int argc, char **argv)
                 if (const std::string why = desktop::failure_notice(game_name, code, seconds);
                     !why.empty())
                     shell.notify(why, true);
+                else
+                {
+                    desktop::record_play(data, game_id, game_started, std::time(nullptr));
+                    looks::apply_system_facts(titles);
+                    ++titles.generation; // an order by what was played moves it
+                }
             }
         }
         if (swipe != 0)
@@ -834,6 +845,7 @@ int main(int argc, char **argv)
                     if (texture != 0)
                         renderer.batch().delete_texture(texture);
             desktop::load_titles(argv[3], data, titles);
+            looks::apply_system_facts(titles);
             write_pc_ids();
             looks::load_choices(titles);
             icon_queue.clear();
@@ -968,7 +980,9 @@ int main(int argc, char **argv)
                         args.push_back(start_disc);
                     game = desktop::run_node(args, false);
                     game_name = one->name;
+                    game_id = to_start;
                     game_since = now;
+                    game_started = std::time(nullptr);
                     std::fprintf(stderr, "launch %s: %s\n", to_start.c_str(),
                                  game != nullptr ? "started" : SDL_GetError());
                     // Silent until the game ends. Not minimised: on Wayland a

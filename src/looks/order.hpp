@@ -58,7 +58,7 @@ std::string order_legend(const Settings &settings);
 void sort_entries(const library::Library &library, Order order, std::vector<Entry> &entries);
 
 // The facts payload/playtime left in <state_dir> (installed.txt, sizes.txt,
-// system-playtime.txt) and the app's play log (/app0/play-log.txt)
+// system-playtime.txt) and the app's play log (<state_dir>/play-log.txt)
 // put on the titles: Title::added, bytes, last_played and played_seconds. Games for
 // emulators take their file's. Reads files: call it between frames.
 void apply_system_facts(library::Library &library);

@@ -199,7 +199,8 @@ void apply_system_facts(library::Library &library)
         orion::read_sizes(library.state_dir);
     // The app's own record of what it started, and the system's of all.
     std::string log;
-    save::read_file("/app0/play-log.txt", &log, 4u << 20); // <self_path> as the app sees it
+    if (!library.state_dir.empty())
+        save::read_file(library.state_dir + "/play-log.txt", &log, 4u << 20);
     orion::PlayLog plays = orion::read_play_log(log);
     std::string system;
     if (!library.state_dir.empty() &&

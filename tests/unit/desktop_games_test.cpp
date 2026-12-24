@@ -8,6 +8,7 @@
 
 #include "core/save_file.hpp"
 #include "looks/launchbox.hpp"
+#include "orion/playtime.hpp"
 #include <gtest/gtest.h>
 
 #include <cstdio>
@@ -25,6 +26,25 @@ std::string file_with(const char *name, const char *text)
     const std::string path = ::testing::TempDir() + name;
     std::ofstream(path) << text;
     return path;
+}
+
+// What was played is kept, a line a session, for the games of both kinds.
+TEST(DesktopGames, ASessionIsAddedToThePlayLog)
+{
+    const std::string data = ::testing::TempDir() + "play-log";
+    save::ensure_directory(data);
+    std::remove((data + "/play-log.txt").c_str());
+    desktop::record_play(data, "58410954", 1'000, 1'600);
+    desktop::record_play(data, "pc15263780413087755125", 2'000, 2'060);
+    desktop::record_play(data, "58410954", 3'000, 3'300);
+    desktop::record_play(data, "58410954", 5'000, 4'000); // the clock went back
+    std::string text;
+    ASSERT_TRUE(save::read_file(data + "/play-log.txt", &text, 4096));
+    orion::PlayLog log = orion::read_play_log(text);
+    EXPECT_EQ(log["58410954"].seconds, 900);
+    EXPECT_EQ(log["58410954"].last, 3'300);
+    EXPECT_EQ(log["58410954"].sessions, 2);
+    EXPECT_EQ(log["pc15263780413087755125"].seconds, 60);
 }
 
 TEST(DesktopGames, AMissingOrBrokenListGivesNoGames)

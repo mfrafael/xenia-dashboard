@@ -78,6 +78,18 @@ TEST_F(LooksOrderTest, TheSystemsPlayTimeIsPutOnTheTitles)
     std::remove(file.c_str());
 }
 
+TEST_F(LooksOrderTest, TheAppsOwnPlayLogIsPutOnTheTitles)
+{
+    library_.state_dir = ::testing::TempDir() + "looks-order-log";
+    ASSERT_TRUE(save::ensure_directory(library_.state_dir));
+    const std::string file = library_.state_dir + "/play-log.txt";
+    ASSERT_EQ(save::write_atomic(file, "100 460 PPSA00001\n"), "");
+    looks::apply_system_facts(library_);
+    EXPECT_EQ(library_.titles[1].played_seconds, 360);
+    EXPECT_EQ(library_.titles[1].last_played, 460);
+    std::remove(file.c_str());
+}
+
 // A game on a network drive is not a file here: the drive's list says how big
 // it is, all its discs together, however often the facts are put on.
 TEST_F(LooksOrderTest, AGameOnANetworkDriveHasTheSizeItsDriveSays)

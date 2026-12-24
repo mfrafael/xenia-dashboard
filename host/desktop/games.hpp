@@ -6,6 +6,7 @@
 
 #include "library/library.hpp"
 
+#include <cstdint>
 #include <string>
 
 namespace hui::desktop
@@ -46,5 +47,10 @@ void drop_removed(const std::string &data, library::Library &titles);
 std::string why_cannot_start(const library::Title &title);
 // And after it ended: a failure in the first seconds; "" otherwise.
 std::string failure_notice(const std::string &name, int code, float seconds);
+
+// A session of a game that ran, from `start` to `end` (seconds since 1970),
+// added to <data>/play-log.txt (orion/playtime.hpp reads it).
+void record_play(const std::string &data, const std::string &id, std::int64_t start,
+                 std::int64_t end);
 
 } // namespace hui::desktop
