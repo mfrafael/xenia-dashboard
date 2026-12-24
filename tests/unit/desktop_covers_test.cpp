@@ -34,7 +34,10 @@ TEST(DesktopCovers, ACoverIsKept)
     const std::string state = ::testing::TempDir() + "keep-cover";
     save::ensure_directory(state);
     std::remove((state + "/launchbox/last-run.txt").c_str());
+    save::ensure_directory(state + "/launchbox");
     save::ensure_directory(state + "/launchbox-art");
+    // Without it the fetcher takes the pictures for an older format's and drops them.
+    ASSERT_EQ(save::write_atomic(state + "/launchbox/art-version.txt", "2"), "");
     // Its release date already noted: nothing is left to ask about.
     ASSERT_EQ(save::write_atomic(state + "/launchbox-art/58410954.txt",
                                  "2009\tSomeone\t\t2009-05-04\n"),
