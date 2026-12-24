@@ -1,0 +1,2 @@
+icon-xenia.png  <- the Xenia project's mark redrawn for this look, image
+generated for Xenia Dashboard by mfrafael

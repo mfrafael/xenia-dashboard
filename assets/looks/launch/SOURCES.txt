@@ -1,0 +1,5 @@
+Launch scene: the console a game's disc goes into.
+
+xbox360.png  <- picture of a white Xbox 360 standing, seen from the front,
+supplied by mfrafael
+xbox360-open.png  <- the same with its tray open, the same size and place

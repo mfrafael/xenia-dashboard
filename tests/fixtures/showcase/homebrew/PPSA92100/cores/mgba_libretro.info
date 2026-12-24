@@ -1,0 +1,4 @@
+display_name = "mGBA"
+corename = "mGBA"
+database = "Nintendo - Game Boy Advance"
+supported_extensions = "gba"

@@ -1,15 +1,4 @@
-node_modules/
-dist/
-.npm-cache/
-*.log
-.env
-.env.*
-*.pem
-*.key
-*.pfx
-*.p12
-library.json
-userData/
+build/
+.deps/
 .superpowers/
-# Working notes of AI coding assistants (specs, plans): kept locally, never published
-docs/superpowers/
+__pycache__/

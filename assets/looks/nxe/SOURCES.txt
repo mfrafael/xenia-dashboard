@@ -1,0 +1,7 @@
+NXE: what comes from the extracted 2.0.9199 dashboard (dash.xex); the rest is
+the Xenia Dashboard's (tools/looks/prepare-assets.py)
+
+skin.xur  <- package dashuisk (the buttons btn_MarketGray and XuiButton)
+panel.png  <- package dashcomm, BackgroundPanel.png
+glossy-xenia.png  <- the Xenia project's mark redrawn for this look, image
+generated for Xenia Dashboard by mfrafael

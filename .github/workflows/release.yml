@@ -1,6 +1,10 @@
+# Xenia Dashboard - A tag "v<VERSION>" publishes a release: the AppImage, the
+# Windows installer and portable .exe, and the latest*.yml through which the
+# 1.x dashboard updates itself to this one.
+# "Run workflow" only tests and builds, publishing nothing.
+# Copyright (C) 2026 mfrafael
+# SPDX-License-Identifier: GPL-3.0-or-later
 name: Release
-# A tag publishes a release. "Run workflow" (manual) only tests and builds, to look at the installers and the updater files
-# (the log of each build prints them) without publishing anything.
 on:
   push:
     tags: ['v*']
@@ -8,70 +12,66 @@ on:
 permissions:
   contents: write
 jobs:
-  test:
+  appimage:
     runs-on: ubuntu-latest
+    # Debian has SDL3; the AppImage then needs a system at least as new.
+    container: debian:trixie
     steps:
+      - run: >
+          apt-get update && apt-get install -y --no-install-recommends ca-certificates git curl wget file
+          openssl gh clang ninja-build make python3 unzip libsdl3-dev libgl-dev libcurl4-openssl-dev
       - uses: actions/checkout@v4
-      - name: Check the tag matches the package.json version
+      # Node's own build is one file that can be carried; Debian's is not.
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Check the tag matches VERSION
         if: github.ref_type == 'tag'
+        run: test "${GITHUB_REF_NAME#v}" = "$(cat VERSION)"
+      - run: USE_CCACHE=0 make test
+      - run: USE_CCACHE=0 make app
+      - name: Make the AppImage
         run: |
-          tag="${GITHUB_REF_NAME#v}"
-          pkg="$(node -p "require('./package.json').version")"
-          if [ "$tag" != "$pkg" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $pkg"
-            exit 1
-          fi
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npm test
-  build:
-    needs: test
-    strategy:
-      matrix:
-        include:
-          - os: windows-latest
-            script: build:windows
-          - os: ubuntu-latest
-            script: build:linux
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npm run ${{ matrix.script }} -- --publish never
-      - name: Check latest.yml offers only the Setup installer
-        if: runner.os == 'Windows'
-        shell: bash
-        run: |
-          version="$(node -p "require('./package.json').version")"
-          if ! grep -q "Xenia-Dashboard-${version}-Setup.exe" dist/latest.yml; then
-            echo "::error::dist/latest.yml does not list the Setup installer"
-            exit 1
-          fi
-          if grep -q -- "-Portable.exe" dist/latest.yml; then
-            echo "::error::dist/latest.yml lists the Portable build; the updater must never offer it"
-            exit 1
-          fi
-      - name: Show the updater files
-        shell: bash
-        run: |
-          for f in dist/latest*.yml; do echo "=== $f"; cat "$f"; done
+          curl -fsSL -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  /tmp/appimagetool" | sha256sum --check --strict
+          chmod +x /tmp/appimagetool
+          APPIMAGE_EXTRACT_AND_RUN=1 APPIMAGETOOL=/tmp/appimagetool tools/appimage.sh dist
       - uses: actions/upload-artifact@v4
         with:
-          name: dist-${{ matrix.os }}
+          name: linux
+          path: |
+            dist/Xenia-Dashboard.AppImage
+            dist/latest-linux.yml
+  windows:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - run: >
+          apt-get update && apt-get install -y --no-install-recommends ca-certificates git curl unzip
+          7zip xz-utils ninja-build python3 openssl nsis libgl-dev libegl-dev
+      - uses: actions/checkout@v4
+      - name: Fetch the Windows tools
+        run: tools/windows-tools.sh /tmp/win
+      - name: Build, and make the installer and the portable
+        run: |
+          export WIN_TOOLS=/tmp/win
+          USE_CCACHE=0 tools/build-windows.sh
+          tools/windows-folder.sh
+          MAKENSIS=makensis tools/windows-packages.sh dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
           path: |
             dist/*.exe
-            dist/*.AppImage
-            dist/latest*.yml
-  release:
-    needs: build
+            dist/latest.yml
+  publish:
     if: github.ref_type == 'tag'
+    needs: [appimage, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
-        with: { path: files, merge-multiple: true }
+        with: { path: dist, merge-multiple: true }
       - env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "Xenia Dashboard ${GITHUB_REF_NAME#v}" --generate-notes
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" --title "Xenia Dashboard ${GITHUB_REF_NAME#v}" --generate-notes

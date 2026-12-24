@@ -1,0 +1,48 @@
+Blades: files copied from the extracted 2.0.6717 dashboard (dash.xex)
+
+dashmain.xur  <- package dashmain
+skin.xur  <- package dashuisk
+A-Button.png  (named by a scene, not in any package)
+Arrow_Down.png  <- package dashcomm
+B-Button.png  (named by a scene, not in any package)
+GScore.png  (named by a scene, not in any package)
+Star.png  (named by a scene, not in any package)
+X-Button.png  (named by a scene, not in any package)
+Y-Button.png  (named by a scene, not in any package)
+disabled-Button.png  (named by a scene, not in any package)
+ico_32x_IPTV.png  <- package dashcomm
+ico_32x_MU.png  <- package dashcomm
+ico_32x_PC.png  <- package dashcomm
+ico_32x_camera.PNG  <- package dashmain
+ico_32x_console.png  <- package dashmain
+ico_32x_messenger.png  (named by a scene, not in any package)
+ico_32x_messenger_highlight.png  (named by a scene, not in any package)
+ico_32x_network.png  <- package dashmain
+ico_32x_parentalControl.png  <- package dashmain
+ico_32x_systemSet.png  <- package dashmain
+ico_64x_InsideXbox.png  <- package dashcomm
+ico_64x_InsideXboxNew.png  <- package dashcomm
+ico_64x_messenger.png  (named by a scene, not in any package)
+ico_64x_messenger_highlight.png  (named by a scene, not in any package)
+
+audio/sfx/blades/tab_01.wav  <- package dashmain, dash_BladeSwitch_1.xma, -11.5 dB
+audio/sfx/blades/tab_02.wav  <- package dashmain, dash_BladeSwitch_2.xma, -11.4 dB
+audio/sfx/blades/tab_03.wav  <- package dashmain, dash_BladeSwitch_3.xma, -11.3 dB
+audio/sfx/blades/tab_04.wav  <- package dashmain, dash_BladeSwitch_4.xma, -12.0 dB
+audio/sfx/blades/tab_05.wav  <- package dashcomm, tab_Switch.xma, -5.9 dB
+audio/sfx/blades/open_01.wav  <- package dashmain, dash_2ndLevelOpen.xma, -10.3 dB
+audio/sfx/blades/modal_open_01.wav  <- package dashmain, dash_2ndLevelOpen.xma, -10.3 dB
+audio/sfx/blades/modal_close_01.wav  <- package dashmain, dash_2ndLevelClose.xma, -11.5 dB
+audio/sfx/blades/reveal_01.wav  <- package dashmain, dash_Blink.xma, -4.9 dB
+audio/sfx/blades/place_01.wav  <- package dashmain, dash_BladeLand.xma, -4.3 dB
+audio/sfx/blades/focus_01.wav  <- package shrdres, btn_Focus.xma, -4.9 dB
+audio/sfx/blades/select_01.wav  <- package shrdres, btn_Select.xma, -5.3 dB
+audio/sfx/blades/back_01.wav  <- package shrdres, btn_Back.xma, -6.2 dB
+audio/sfx/blades/error_01.wav  (10 ms of silence)
+
+icon-disc.png  <- package dashcomm, ico_96x_OpticalMedia.png, enlarged by
+tools/looks/enlarge-icons.py
+icon-sound.png  <- Metro's icon-sound.png (ico_96x_SongFile.png) in Blades'
+tones, made by tools/looks/make-dashboard-icons.py
+icon-xenia.png  <- the Xenia project's mark redrawn for this look, image
+generated for Xenia Dashboard by mfrafael

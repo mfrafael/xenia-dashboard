@@ -1,0 +1,4 @@
+display_name = "Snes9x"
+corename = "Snes9x"
+database = "Nintendo - Super Nintendo Entertainment System"
+supported_extensions = "sfc"

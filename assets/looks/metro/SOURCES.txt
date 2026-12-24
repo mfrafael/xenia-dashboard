@@ -1,0 +1,7 @@
+Metro: what comes from the extracted 2.0.17559 dashboard (dash.xex); the rest
+is the Xenia Dashboard's (tools/looks/prepare-assets.py)
+
+icon-disc.png  <- package dashcomm, ico_96x_OpticalMedia.png, enlarged by
+tools/looks/enlarge-icons.py
+icon-xenia.png  <- the Xenia project's mark redrawn for this look, image
+generated for Xenia Dashboard by mfrafael

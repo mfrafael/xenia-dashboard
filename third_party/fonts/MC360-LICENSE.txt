@@ -1,0 +1,5 @@
+MC360 (MC360.ttf)
+
+A typeface in the style of the Xbox 360 launch dashboard, as shipped with the
+MC360 skin and copied from the Xenia Dashboard 1.x (skins/blades/assets). Its
+author and licence are not known. It is used here for the Blades look.

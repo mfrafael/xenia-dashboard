@@ -3,6 +3,28 @@
 All notable changes to Xenia Dashboard. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2026-12-24
+
+The dashboard written again in C++. It replaces 1.x and reads its library the first time it starts.
+
+### Added
+- **The four dashboards drawn natively**, from the consoles' own scenes, with their boot videos and the disc animation as a game opens.
+- **Xbox 360 and PC games**, apart or together.
+- **SteamGridDB** as a cover source, discs and secondary covers, and an order of sources you choose.
+- **More menu in tabs** (Play, Information, Xenia), search, sorting and play history.
+- **Title updates** found and installed from the dashboard.
+- **Português (Brasil)**.
+- **Mouse and keyboard** everywhere; F1 lists the controls.
+- The dashboard music stays, with its own switch in *Sound*.
+
+### Changed
+- **Updates install by themselves** unless you choose otherwise.
+- The source code is now GPL-3.0-or-later.
+
+### Removed
+- PIN and section locks.
+- The Guide menu: everything in it is elsewhere.
+
 ## [1.6.0] - 2026-10-31
 
 ### Added
