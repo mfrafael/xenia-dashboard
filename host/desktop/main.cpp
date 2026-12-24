@@ -253,7 +253,7 @@ int main(int argc, char **argv)
         return 0;
     }
 
-    SDL_SetAppMetadata("Xenia Dashboard 2.0", XD_VERSION, "xenia-dashboard-2");
+    SDL_SetAppMetadata("Xenia Dashboard", XD_VERSION, "xenia-dashboard");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_AUDIO))
     {
         std::fprintf(stderr, "SDL: %s\n", SDL_GetError());

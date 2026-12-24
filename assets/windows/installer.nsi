@@ -16,7 +16,7 @@ OutFile "${OUT}"
 Icon "icon.ico"
 UninstallIcon "icon.ico"
 RequestExecutionLevel user
-InstallDir "$LOCALAPPDATA\Programs\Xenia Dashboard 2"
+InstallDir "$LOCALAPPDATA\Programs\Xenia Dashboard"
 SetCompressor /SOLID lzma
 AutoCloseWindow true
 ShowInstDetails nevershow
