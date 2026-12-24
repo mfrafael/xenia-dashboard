@@ -12,6 +12,11 @@ binary=${XD2_BINARY:-$root/build/app/xenia_dashboard}
 node=${NODE_BIN:-$(command -v node)}
 sdl=${SDL3_LIB:-$(ldconfig -p | awk '$1 == "libSDL3.so.0" { print $NF; exit }')}
 version=$(<"$root/VERSION")
+# The library goes to every distribution, so it may ask by name for the C
+# library only: SDL built from source opens audio and video as it finds them.
+extra=$(readelf -d "$sdl" 2>/dev/null | sed -n 's/.*(NEEDED).*\[\(.*\)\].*/\1/p' |
+    grep -vE '^(libc|libm|libdl|libpthread|librt)\.so|^ld-linux' | tr '\n' ' ' || true)
+[[ -z $extra ]] || { echo "$sdl needs $extra: not every system has them" >&2; exit 3; }
 dir=$out/AppDir
 mkdir -p "$out"
 [[ -e $dir ]] && { echo "$dir is already there; take it away first" >&2; exit 2; }

@@ -63,3 +63,12 @@ test('started only to be installed by the 1.x updater, it leaves at once', () =>
   start(dir, { HOME: home, APPIMAGE: path.join(folder, 'X.AppImage'), APPIMAGE_EXIT_AFTER_INSTALL: 'true' });
   assert.ok(!fs.existsSync(home));
 });
+
+// The library goes to every distribution: what it asks for by name must be
+// there on all of them (Debian's own SDL3 asks for libsndio, and did not start).
+test('an SDL3 that needs more than the C library is not packaged', () => {
+  const folder = temp();
+  assert.throws(() => execFileSync('bash', [path.join(root, 'tools', 'appimage.sh'), path.join(folder, 'out')], { stdio: 'pipe',
+    env: { PATH: process.env.PATH, XD2_APPDIR_ONLY: '1', XD2_BINARY: process.execPath, NODE_BIN: process.execPath,
+      SDL3_LIB: process.execPath } }), /needs.*libstdc\+\+/s);
+});

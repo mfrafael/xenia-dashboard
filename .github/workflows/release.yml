@@ -8,18 +8,33 @@ name: Release
 on:
   push:
     tags: ['v*']
+    branches: [release-check] # builds only, as "Run workflow"
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   appimage:
     runs-on: ubuntu-latest
-    # Debian has SDL3; the AppImage then needs a system at least as new.
+    # The AppImage needs a system at least as new as this one.
     container: debian:trixie
     steps:
       - run: >
           apt-get update && apt-get install -y --no-install-recommends ca-certificates git curl wget file
-          openssl gh clang libclang-rt-19-dev ninja-build make python3 unzip libsdl3-dev libgl-dev libopengl-dev libcurl4-openssl-dev
+          openssl gh clang libclang-rt-19-dev ninja-build make python3 unzip libgl-dev libopengl-dev libcurl4-openssl-dev
+          cmake pkg-config libasound2-dev libpulse-dev libpipewire-0.3-dev libwayland-dev libxkbcommon-dev
+          wayland-protocols libdecor-0-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev
+          libxi-dev libxss-dev libxtst-dev libegl-dev libdrm-dev libgbm-dev libdbus-1-dev libudev-dev
+      # Debian's SDL3 asks for libraries other systems lack; built here it
+      # opens whatever audio and video the player's system has.
+      - name: Build SDL3
+        run: |
+          curl -fsSL -o /tmp/sdl3.tar.gz https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz
+          echo "60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427  /tmp/sdl3.tar.gz" | sha256sum --check --strict
+          tar -xf /tmp/sdl3.tar.gz -C /tmp
+          cmake -S /tmp/SDL3-3.4.22 -B /tmp/sdl3 -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_TEST_LIBRARY=OFF
+          cmake --build /tmp/sdl3
+          cmake --install /tmp/sdl3
+          ldconfig
       - uses: actions/checkout@v4
       # Node's own build is one file that can be carried; Debian's is not.
       - uses: actions/setup-node@v4
@@ -34,7 +49,7 @@ jobs:
           curl -fsSL -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
           echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  /tmp/appimagetool" | sha256sum --check --strict
           chmod +x /tmp/appimagetool
-          APPIMAGE_EXTRACT_AND_RUN=1 APPIMAGETOOL=/tmp/appimagetool tools/appimage.sh dist
+          SDL3_LIB=/usr/local/lib/libSDL3.so.0 APPIMAGE_EXTRACT_AND_RUN=1 APPIMAGETOOL=/tmp/appimagetool tools/appimage.sh dist
       - uses: actions/upload-artifact@v4
         with:
           name: linux
