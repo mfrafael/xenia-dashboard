@@ -17,6 +17,10 @@ namespace hui::desktop
 // the caller's. None when there is no Node.
 SDL_Process *run_node(const std::vector<std::string> &args, bool piped);
 
+// True once it has ended, with its exit code. SDL_WaitProcess alone gives 0 for
+// what runs without a console on Windows.
+bool node_ended(SDL_Process *process, int &code);
+
 // A line a request on its stdin, a line an answer on its stdout; reading
 // never waits, so the window keeps drawing while a patch downloads.
 class Engine

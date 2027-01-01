@@ -3,6 +3,11 @@
 All notable changes to Xenia Dashboard. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- On Windows, no terminal window opens over the game, nor as the dashboard starts.
+
 ## [2.0.0] - 2026-12-24
 
 The dashboard written again in C++. It replaces 1.x and reads its library the first time it starts.

@@ -790,7 +790,7 @@ int main(int argc, char **argv)
         {
             input = InputFrame{}; // the game has the controller
             int code = 0;
-            if (SDL_WaitProcess(game, false, &code))
+            if (desktop::node_ended(game, code))
             {
                 std::fprintf(stderr, "game ended: %d\n", code);
                 SDL_DestroyProcess(game);
