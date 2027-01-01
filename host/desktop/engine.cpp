@@ -11,6 +11,12 @@
 #include <unistd.h>
 #include <vector>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#endif
+
 namespace hui::desktop
 {
 namespace
@@ -91,12 +97,35 @@ SDL_Process *run_node(const std::vector<std::string> &given, bool piped)
         SDL_SetNumberProperty(properties, SDL_PROP_PROCESS_CREATE_STDOUT_NUMBER,
                               SDL_PROCESS_STDIO_APP);
     }
+#ifdef _WIN32
+    // Node is a console program: without this it opens a terminal over the game.
+    SDL_SetBooleanProperty(properties, SDL_PROP_PROCESS_CREATE_BACKGROUND_BOOLEAN, true);
+#endif
     SDL_Process *process = SDL_CreateProcessWithProperties(properties);
     SDL_DestroyProperties(properties);
     SDL_DestroyEnvironment(environment);
     if (process == nullptr)
         SDL_Log("node: %s", SDL_GetError());
     return process;
+}
+
+bool node_ended(SDL_Process *process, int &code)
+{
+    if (!SDL_WaitProcess(process, false, &code))
+        return false;
+#ifdef _WIN32
+    // SDL still holds the process, so its id is not another's yet.
+    const auto id = static_cast<DWORD>(SDL_GetNumberProperty(
+        SDL_GetProcessProperties(process), SDL_PROP_PROCESS_PID_NUMBER, 0));
+    if (const HANDLE ended = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, id);
+        ended != nullptr)
+    {
+        if (DWORD told = 0; GetExitCodeProcess(ended, &told))
+            code = static_cast<int>(told);
+        CloseHandle(ended);
+    }
+#endif
+    return true;
 }
 
 bool Engine::start(const std::string &script, const std::string &library, const std::string &data)
